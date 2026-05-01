@@ -314,14 +314,18 @@
                         <i class="fab fa-whatsapp"></i> WhatsApp direct
                     </a>
                 </div>
-                <!-- FORMULAIRE CORRIGÉ - RESTE SUR LA MÊME PAGE -->
-                <form id="contactForm" class="contact-form" data-aos="fade-left">
-                    <input type="text" id="name" name="name" placeholder="Votre nom" required>
-                    <input type="email" id="email" name="email" placeholder="Votre email" required>
-                    <textarea id="message" name="message" rows="5" placeholder="Votre message" required></textarea>
-                    <button type="submit" class="btn btn-primary" id="submitContact">Envoyer <i
-                            class="fas fa-paper-plane"></i></button>
-                    <div id="formStatus" style="margin-top: 1rem; text-align: center;"></div>
+                <form action="https://formsubmit.co/poumars123@gmail.com" method="POST" class="contact-form"
+                    data-aos="fade-left">
+                    <input type="text" name="name" placeholder="Votre nom" required>
+                    <input type="email" name="email" placeholder="Votre email" required>
+                    <textarea name="message" rows="5" placeholder="Votre message" required></textarea>
+
+                    <input type="hidden" name="_captcha" value="false">
+                    <input type="hidden" name="_next" value="https://poumars123.github.io/portfolio/">
+
+                    <input type="hidden" name="_allowlist" value="poumars123.github.io">
+
+                    <button type="submit" class="btn btn-primary">Envoyer <i class="fas fa-paper-plane"></i></button>
                 </form>
             </div>
         </section>
