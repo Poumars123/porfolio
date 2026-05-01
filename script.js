@@ -91,60 +91,25 @@ if (themeToggle) {
   });
 }
 
-// Téléchargement CV (fichier PDF)
+// Téléchargement CV (fichier PDF existant dans le dossier)
 const downloadCVLink = document.getElementById('downloadCVLink');
 if (downloadCVLink) {
   downloadCVLink.addEventListener('click', (e) => {
     e.preventDefault();
     
-    const cvContent = `
-PAPE OUMAR SECK
-=================
 
-CONTACT
-📞 +221 76 185 01 04
-📧 poumars123@gmail.com
-📍 Dakar, Sénégal
-
-PROFIL
-Développeur Web Front-End & Security Tester passionné par la création d'expériences web modernes et sécurisées.
-
-COMPÉTENCES
-• Front-End : HTML5, CSS3, JavaScript, React, Tailwind
-• Outils : Git, GitHub, VSCode, Figma
-• Cybersécurité : Kali Linux, Wireshark, Nmap, VPN
-
-EXPÉRIENCES
-• Chef de service commercial - TABS (2022-Présent)
-• Conseiller technico-commercial - K'SERV SARL (2021-2022)
-• Chauffeur/Convoyeur - Paps (2020-2021)
-• Co-fondateur - Digital Conceptor (2023-Présent)
-
-FORMATION
-• Licence Informatique de Gestion - ENSUP Afrique (2019-2022)
-• Baccalauréat Littéraire (2019-2020)
-
-CERTIFICATIONS
-• Certification Informatique & Internet – Force-N
-• Développement Web & IA – GOMYCODE
-• Cyber Security Bootcamp – CompTIA Security+ 701
-
-LANGUES
-• Français : Courant
-• Wolof : Langue maternelle
-    `;
+    const cvPath = 'mon_cv/CV_Pape_Oumar_Seck.pdf';
     
-    const blob = new Blob([cvContent], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'CV_Pape_Oumar_Seck.pdf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    // Créer un lien de téléchargement
+    const link = document.createElement('a');
+    link.href = cvPath;
+    link.download = 'CV_Pape_Oumar_Seck.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   });
 }
+
 
 // Formulaire de contact
 const submitBtn = document.getElementById('submitContact');
@@ -184,3 +149,66 @@ document.querySelectorAll('.nav-links a').forEach(anchor => {
     }
   });
 });
+// Formulaire de contact avec AJAX (sans rechargement)
+const contactForm = document.getElementById('contactForm');
+const formStatus = document.getElementById('formStatus');
+
+if (contactForm) {
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const message = document.getElementById('message').value;
+    
+    if (!name || !email || !message) {
+      formStatus.innerHTML = '<span style="color: #F59E0B;">❌ Veuillez remplir tous les champs.</span>';
+      setTimeout(() => { formStatus.innerHTML = ''; }, 3000);
+      return;
+    }
+    
+    // Désactiver le bouton pendant l'envoi
+    const submitBtn = document.getElementById('submitContact');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = 'Envoi en cours... <i class="fas fa-spinner fa-spin"></i>';
+    formStatus.innerHTML = '<span style="color: #3B82F6;">📤 Envoi en cours...</span>';
+    
+    try {
+      // Envoi vers FormSubmit via AJAX
+      const response = await fetch('https://formsubmit.co/ajax/poumars123@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          message: message,
+          _captcha: false,
+          _subject: 'Nouveau message depuis votre portfolio !'
+        })
+      });
+      
+      if (response.ok) {
+        formStatus.innerHTML = '<span style="color: #10B981;">✅ Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.</span>';
+        contactForm.reset();
+      } else {
+        throw new Error('Erreur réseau');
+      }
+    } catch (error) {
+      formStatus.innerHTML = '<span style="color: #EF4444;">❌ Erreur lors de l\'envoi. Veuillez réessayer ou me contacter directement sur WhatsApp.</span>';
+    } finally {
+      // Réactiver le bouton
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Envoyer <i class="fas fa-paper-plane"></i>';
+      
+      // Effacer le message après 5 secondes
+      setTimeout(() => { 
+        if (formStatus.innerHTML.includes('succès') || formStatus.innerHTML.includes('Erreur')) {
+          formStatus.innerHTML = '';
+        }
+      }, 5000);
+    }
+  });
+}
